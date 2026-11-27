@@ -1,23 +1,17 @@
 "use client";
 
-import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { FaPaintBrush, FaAward } from "react-icons/fa";
-import { reloadOcWidgets } from "../lib/oc-widget";
+import { useLazyOcWidgets } from "../lib/oc-widget";
 import { BUSINESS } from "../lib/business";
 
 /**
  * Owens Corning Design EyeQ roof visualizer — official contractor embed.
  * The #visualizer mount is filled with an auto-resizing iframe by OC's
- * widget.js (see lib/oc-widget.ts).
+ * widget.js (see lib/oc-widget.ts) once it scrolls near the viewport.
  */
 export default function OwensCorningSection() {
-  const visualizerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const handle = reloadOcWidgets([visualizerRef.current]);
-    return handle.cleanup;
-  }, []);
+  const containerRef = useLazyOcWidgets();
 
   return (
     <section className="py-20 bg-white" id="visualizer-section">
@@ -39,12 +33,12 @@ export default function OwensCorningSection() {
           </p>
         </div>
 
-        <div className="max-w-6xl mx-auto">
+        <div className="max-w-6xl mx-auto" ref={containerRef}>
           <div
             id="visualizer"
             data-zip={BUSINESS.address.postalCode}
-            ref={visualizerRef}
             className="min-h-[600px] rounded-xl overflow-hidden shadow-lg border border-slate-200 bg-slate-50"
+            role="region"
             aria-label="Owens Corning Design EyeQ roof visualizer"
           />
         </div>

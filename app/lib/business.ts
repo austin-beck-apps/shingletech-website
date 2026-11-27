@@ -37,7 +37,7 @@ export const YEARS_IN_BUSINESS = new Date().getFullYear() - Number(BUSINESS.foun
  */
 export const TRUST = {
   googleRating: "4.9",
-  googleReviewCount: "100+",
+  googleReviewCount: "180+",
   bbbRating: "A+",
   credentials: [
     "Owens Corning Preferred Contractor",

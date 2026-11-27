@@ -64,7 +64,7 @@ export default function GoogleReviewsSection() {
               <figcaption>
                 <div className="flex items-center justify-between mb-1">
                   <span className="font-semibold text-slate-900">{t.name}</span>
-                  <span className="flex gap-0.5" aria-label="5 out of 5 stars">
+                  <span className="flex gap-0.5" role="img" aria-label="5 out of 5 stars">
                     {[1, 2, 3, 4, 5].map((s) => (
                       <FaStar key={s} className="text-yellow-400 text-sm" aria-hidden />
                     ))}

@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { FaShieldAlt, FaCheckCircle, FaAward } from "react-icons/fa";
-import { reloadOcWidgets } from "../lib/oc-widget";
+import { useLazyOcWidgets } from "../lib/oc-widget";
 
 /**
  * Owens Corning shingle color explorer — official contractor embed filled
@@ -11,17 +10,12 @@ import { reloadOcWidgets } from "../lib/oc-widget";
  * Contractor status. Rendered on the shingle roofing service page.
  */
 export default function OcShingleWidgets() {
-  const shingleRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const handle = reloadOcWidgets([shingleRef.current]);
-    return handle.cleanup;
-  }, []);
+  const containerRef = useLazyOcWidgets();
 
   return (
     <>
       <section className="py-16 bg-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8" ref={containerRef}>
           <div className="text-center mb-10">
             <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
               Explore Owens Corning Duration<sup>®</sup> Colors
@@ -38,7 +32,7 @@ export default function OcShingleWidgets() {
             data-layout="row"
             data-style="default"
             data-allowed-colors=""
-            ref={shingleRef}
+            role="region"
             aria-label="Owens Corning shingle color explorer"
           />
         </div>

@@ -1,10 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import Script from "next/script";
 import "./globals.css";
-import Header from "./components/Header";
-import Footer from "./components/Footer";
-import LocalBusinessSchema from "./components/LocalBusinessSchema";
 import { BUSINESS } from "./lib/business";
 
 const geistSans = Geist({
@@ -94,39 +90,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <head>
-        <Script
-          src="https://www.googletagmanager.com/gtag/js?id=G-K5FXENYCDB"
-          strategy="afterInteractive"
-        />
-        <Script
-          src="https://www.googletagmanager.com/gtag/js?id=AW-17928984102"
-          strategy="afterInteractive"
-        />
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', 'G-K5FXENYCDB');
-            gtag('config', 'AW-17928984102');
-            gtag('config', 'AW-17928984102/EfjUCIWLivIbEKasmuVC', {
-              'phone_conversion_number': '(636) 221-7284'
-            });
-          `}
-        </Script>
-      </head>
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        <LocalBusinessSchema />
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:absolute focus:z-[100] focus:top-2 focus:left-2 focus:bg-white focus:text-slate-900 focus:px-4 focus:py-2 focus:rounded-lg focus:shadow-lg"
-        >
-          Skip to main content
-        </a>
-        <Header />
-        <main id="main-content">{children}</main>
-        <Footer />
+        {children}
       </body>
     </html>
   );

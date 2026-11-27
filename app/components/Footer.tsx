@@ -20,9 +20,9 @@ export default function Footer() {
               </div>
             </div>
             <p className="text-slate-400 leading-relaxed mb-4">
-              A locally owned and operated roofing and siding company in Union, MO, serving Washington and
-              the surrounding communities since {BUSINESS.founded}. Licensed, insured, and proud
-              to give back to the community we call home.
+              Roofing and siding for homes and businesses in Union, Washington, and the
+              surrounding communities. Licensed, insured, and an Owens Corning Preferred
+              Contractor.
             </p>
             <div className="flex items-center gap-2 text-red-500 font-semibold text-sm">
               <FaClock aria-hidden />

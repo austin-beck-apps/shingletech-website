@@ -6,16 +6,23 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { FaPhone, FaEnvelope, FaClock, FaBars, FaTimes, FaChevronDown } from "react-icons/fa";
 import { BUSINESS, SERVICES } from "../lib/business";
+import { ROOFMAMMOTH_KEY } from "../lib/integrations";
+
+const INSTANT_QUOTE_ENABLED = Boolean(ROOFMAMMOTH_KEY);
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/services", label: "Services", children: SERVICES.map((s) => ({ href: `/services/${s.slug}`, label: s.title })) },
+  ...(INSTANT_QUOTE_ENABLED ? [{ href: "/instant-quote", label: "Instant Quote" }] : []),
   { href: "/service-areas", label: "Service Areas" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];
 
-export default function Header() {
+export default function Header({ bookingEnabled = false }: { bookingEnabled?: boolean }) {
+  const cta = bookingEnabled
+    ? { href: "/book", label: "Book a Free Estimate" }
+    : { href: "/contact", label: "Get a Free Estimate" };
   const [mobileOpen, setMobileOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const pathname = usePathname();
@@ -86,7 +93,7 @@ export default function Header() {
             </Link>
 
             {/* Desktop nav */}
-            <div className="hidden lg:flex items-center gap-7">
+            <div className="hidden xl:flex items-center gap-7 whitespace-nowrap">
               {NAV_LINKS.map((link) =>
                 link.children ? (
                   <div key={link.href} className="relative group">
@@ -126,15 +133,15 @@ export default function Header() {
                 )
               )}
               <Link
-                href="/contact"
+                href={cta.href}
                 className="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-lg font-bold transition-colors shadow-sm"
               >
-                Get a Free Estimate
+                {cta.label}
               </Link>
             </div>
 
             {/* Mobile: call button + hamburger */}
-            <div className="flex lg:hidden items-center gap-3">
+            <div className="flex xl:hidden items-center gap-3">
               <a
                 href={BUSINESS.phoneHref}
                 className="bg-red-600 hover:bg-red-700 text-white p-3 rounded-lg shadow-sm"
@@ -160,7 +167,7 @@ export default function Header() {
         {mobileOpen && (
           <div
             id="mobile-menu"
-            className="lg:hidden bg-white border-t border-slate-100 shadow-lg max-h-[calc(100vh-8rem)] overflow-y-auto"
+            className="xl:hidden bg-white border-t border-slate-100 shadow-lg max-h-[calc(100vh-8rem)] overflow-y-auto"
           >
             <div className="px-4 py-4 space-y-1">
               {NAV_LINKS.map((link) =>
@@ -213,10 +220,10 @@ export default function Header() {
               )}
               <div className="pt-3 pb-2 space-y-3">
                 <Link
-                  href="/contact"
+                  href={cta.href}
                   className="block bg-red-600 hover:bg-red-700 text-white text-center px-6 py-4 rounded-lg font-bold text-lg shadow-sm"
                 >
-                  Get a Free Estimate
+                  {cta.label}
                 </Link>
                 <a
                   href={BUSINESS.phoneHref}

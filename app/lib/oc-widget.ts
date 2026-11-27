@@ -7,6 +7,8 @@
  * .oc_warranty, ...). Because Next.js swaps pages client-side, the script
  * must be re-appended after navigation so it re-scans the fresh DOM.
  */
+import { useEffect, useRef } from "react";
+
 export const OC_WIDGET_SRC = "https://apis.owenscorning.com/client/widget.js";
 
 /**
@@ -60,4 +62,37 @@ export function reloadOcWidgets(mounts: (HTMLElement | null)[]): OcWidgetHandle 
       observers.forEach((o) => o.disconnect());
     },
   };
+}
+
+const MOUNT_SELECTOR = "#visualizer, .oc_shingle_view, .oc_warranty";
+
+/**
+ * Loads the OC widgets inside the returned container only once it scrolls
+ * near the viewport. The embedded OC apps are heavy enough to block the main
+ * thread for over a second, so loading them up front delays taps on the
+ * call/booking buttons at the top of the page.
+ */
+export function useLazyOcWidgets() {
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    let handle: OcWidgetHandle | null = null;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        observer.disconnect();
+        handle = reloadOcWidgets([...container.querySelectorAll<HTMLElement>(MOUNT_SELECTOR)]);
+      },
+      { rootMargin: "600px 0px" }
+    );
+    observer.observe(container);
+    return () => {
+      observer.disconnect();
+      handle?.cleanup();
+    };
+  }, []);
+
+  return containerRef;
 }
