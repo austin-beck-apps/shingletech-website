@@ -73,7 +73,7 @@ For Google and Facebook, link to **`https://shingletech.com/instant-quote`** rat
 
 ## Rosie AI chat
 
-**Currently off.** ShingleTech's Rosie business ID is `dba91992-08e0-4e0f-80d6-d659537d5b42`, but Rosie's settings API returned 404 for it, so the widget isn't activated on Rosie's side yet. Once `https://api.heyrosie.com/api/sms/<id>/settings` returns 200, turn it on by setting that ID as the default in `app/lib/integrations.ts` (or via `NEXT_PUBLIC_ROSIE_BUSINESS_ID`). Add `shingletech.com` (plus any Vercel preview domains used for testing) to Rosie's **allowed domains** in Rosie admin → Settings → Website Widgets. The chat bubble loads on every public page (bottom-right), never on `/admin`. Rosie answers from the same business knowledge as its phone agent; staff can take over live chats from Rosie's Conversations tab.
+ShingleTech's Rosie business ID is built into `app/lib/integrations.ts` (it's public — it appears in the page source); `NEXT_PUBLIC_ROSIE_BUSINESS_ID` overrides it. Rosie only answers real browsers on its allowed domains, so the chat can't configure on `localhost` (Rosie won't accept it as a domain) and `curl` checks of its API always get a 404 — test on the live site in a browser. Add `shingletech.com` (plus any Vercel preview domains used for testing) to Rosie's **allowed domains** in Rosie admin → Settings → Website Widgets. The chat bubble loads on every public page (bottom-right), never on `/admin`. Rosie answers from the same business knowledge as its phone agent; staff can take over live chats from Rosie's Conversations tab.
 
 ## Development
 
@@ -87,7 +87,7 @@ npm run build
 npm run lint
 ```
 
-Every feature is optional: without `DATABASE_URL`/`ADMIN_SESSION_SECRET` the site runs with booking hidden, and the RoofMammoth widget uses the ID built into `app/lib/integrations.ts` (Rosie stays off until its ID is set).
+Every feature is optional: without `DATABASE_URL`/`ADMIN_SESSION_SECRET` the site runs with booking hidden, and the RoofMammoth/Rosie widgets use the IDs built into `app/lib/integrations.ts`.
 
 ## Deployment
 
@@ -105,5 +105,6 @@ Push to GitHub and Vercel deploys automatically. Set environment variables in Ve
 - [x] Street address published: 313 Franklin Ave, Union, MO 63084. Keep it identical to the Google Business Profile — update GBP, BBB, and directory listings so NAP citations stay consistent.
 - [ ] Submit `https://shingletech.com/sitemap.xml` in Google Search Console after deploy.
 - [ ] Booking: production database + `ADMIN_SESSION_SECRET` set, owner login created, availability added, GBP & Facebook booking links pointed at `/book?source=…`.
-- [ ] Rosie: widget activated in Rosie admin (settings API returns 200), shingletech.com on allowed domains, then turn it on in `app/lib/integrations.ts`.
+- [x] Rosie: Website Chat published, shingletech.com + www on allowed domains, ID built in.
+- [ ] Rosie: confirm the chat loads on the live site in a real browser.
 - [x] RoofMammoth embed ID added (built in).

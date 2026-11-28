@@ -24,6 +24,9 @@ export default async function BookPage({
 
   return (
     <>
+      {/* Visitors here are already booking; RoofMammoth's floating quote button would only
+          cover the time buttons on phones. Unmounts (and the button returns) on other pages. */}
+      <style>{`[id^="roof-calc-float-"]{display:none !important}`}</style>
       <Breadcrumbs
         crumbs={[
           { label: "Home", href: "/" },
@@ -31,19 +34,20 @@ export default async function BookPage({
         ]}
       />
 
-      <section className="bg-gradient-to-br from-slate-900 via-slate-800 to-red-950 text-white py-14">
+      <section className="bg-gradient-to-br from-slate-900 via-slate-800 to-red-950 text-white py-8 md:py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">Book Your Free Estimate</h1>
-          <p className="text-xl text-slate-300 max-w-2xl mx-auto">
+          <h1 className="text-3xl md:text-5xl font-bold mb-3 md:mb-4">Book Your Free Estimate</h1>
+          <p className="text-base md:text-xl text-slate-300 max-w-2xl mx-auto">
             Pick a time that works for you — we&apos;ll come out, inspect your roof, and give you an
             honest, written estimate. No pressure, no obligation.
           </p>
         </div>
       </section>
 
-      <section className="py-12 md:py-16 bg-slate-50">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid lg:grid-cols-3 gap-8">
+      <section className="py-6 md:py-16 bg-slate-50">
+        <div className="max-w-5xl mx-auto px-3 sm:px-6 lg:px-8">
+          {/* grid-cols-1 (minmax(0,1fr)) keeps the scrolling day strip from widening the page on phones */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2">
               {enabled ? (
                 <BookingWidget source={normalizeSource(source)} />
@@ -76,7 +80,7 @@ export default async function BookPage({
                 <h2 className="text-lg font-bold mb-4">What to expect</h2>
                 <ul className="space-y-3">
                   {[
-                    "A visit from our local Union-based team",
+                    "A visit from our local team",
                     "A thorough roof inspection with photos",
                     "Clear, written pricing — no surprises",
                     "Help with insurance claims if there's storm damage",

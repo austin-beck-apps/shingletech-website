@@ -6,9 +6,9 @@ import CtaBand from "@/app/components/CtaBand";
 import { BUSINESS, TRUST, YEARS_IN_BUSINESS } from "@/app/lib/business";
 
 export const metadata: Metadata = {
-  title: "About Us — Locally Owned Roofing Company in Union, MO",
+  title: "About Us — Locally Owned Missouri Roofing Company",
   description:
-    "ShingleTech is a locally owned and operated roofing company in Union, MO, serving Missouri homeowners since 2013. Meet the local team that treats your roof like their own.",
+    "ShingleTech is a locally owned and operated roofing company serving Union, Washington, and surrounding Missouri communities since 2013. Meet the local team that treats your roof like their own.",
   alternates: { canonical: "/about" },
 };
 

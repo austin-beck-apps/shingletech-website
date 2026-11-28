@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     template: "%s | ShingleTech",
   },
   description:
-    "ShingleTech is a locally owned roofing and siding contractor in Union, MO, serving Washington and all of Franklin County. Shingle roofing, metal roofing, siding, storm damage repair & commercial roofing. Licensed, insured, 24/7 emergency service. Free estimates: (636) 221-7284.",
+    "ShingleTech is a locally owned roofing and siding contractor serving Union, Washington, and surrounding Missouri communities. Shingle roofing, metal roofing, siding, storm damage repair & commercial roofing. Licensed, insured, 24/7 emergency service. Free estimates: (636) 221-7284.",
   keywords: [
     "roofing contractor Union MO",
     "roofing contractor Washington MO",
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "ShingleTech | Roofing Contractor in Union & Washington, MO",
     description:
-      "Locally owned roofing & siding contractor in Union, MO, serving Washington and surrounding communities since 2013. Licensed, insured, and available 24/7 for emergency service. Free estimates.",
+      "Locally owned roofing & siding contractor serving Union, Washington, and surrounding communities since 2013. Licensed, insured, and available 24/7 for emergency service. Free estimates.",
     url: BUSINESS.url,
     siteName: BUSINESS.name,
     locale: "en_US",
@@ -61,7 +61,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "ShingleTech | Roofing Contractor in Union & Washington, MO",
     description:
-      "Locally owned roofing & siding contractor in Union, MO, serving Washington and surrounding communities since 2013. Free estimates: (636) 221-7284.",
+      "Locally owned roofing & siding contractor serving Union, Washington, and surrounding communities since 2013. Free estimates: (636) 221-7284.",
     images: ["/hero-bg.jpg"],
   },
   robots: {

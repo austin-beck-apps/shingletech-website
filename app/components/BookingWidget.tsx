@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { FaCalendarCheck, FaCheckCircle, FaClock, FaPhone, FaArrowLeft } from "react-icons/fa";
 import { BOOKING_SERVICES, BOOKING_SOURCES, type BookingSource, type PublicSlot } from "../lib/booking-shared";
@@ -40,6 +40,30 @@ export default function BookingWidget({ source }: { source: BookingSource }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
+  const topRef = useRef<HTMLDivElement>(null);
+  const timesRef = useRef<HTMLHeadingElement>(null);
+  const firstRender = useRef(true);
+
+  // Each step replaces the card's contents; bring the top of the card back into view so phone
+  // users don't land halfway down a form they haven't seen.
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [slot, confirmation]);
+
+  const chooseDay = (key: string) => {
+    setDay(key);
+    // On phones the time list sits below the fold after picking a day.
+    requestAnimationFrame(() => {
+      const el = timesRef.current;
+      if (el && el.getBoundingClientRect().bottom > window.innerHeight - 120) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+  };
 
   const loadSlots = useCallback(async () => {
     setLoadError(false);
@@ -132,7 +156,7 @@ export default function BookingWidget({ source }: { source: BookingSource }) {
 
   if (confirmation) {
     return (
-      <div className="bg-white rounded-2xl shadow-lg border border-slate-100 p-8 md:p-10 text-center">
+      <div ref={topRef} className="scroll-mt-28 bg-white rounded-2xl shadow-lg border border-slate-100 p-6 md:p-10 text-center">
         <FaCheckCircle className="text-green-600 text-5xl mx-auto mb-4" aria-hidden />
         <h2 className="text-2xl md:text-3xl font-bold text-slate-900 mb-2">You&apos;re booked!</h2>
         <p className="text-lg text-slate-700 mb-1">
@@ -177,11 +201,18 @@ export default function BookingWidget({ source }: { source: BookingSource }) {
   const daySlots = day ? days.get(day) ?? [] : [];
 
   return (
-    <div className="bg-white rounded-2xl shadow-lg border border-slate-100 p-6 md:p-10">
+    <div ref={topRef} className="scroll-mt-28 bg-white rounded-2xl shadow-lg border border-slate-100 p-4 sm:p-6 md:p-10">
       {!slot ? (
         <>
-          <h2 className="text-xl font-bold text-slate-900 mb-4">1. Choose a day</h2>
-          <div className="flex gap-3 overflow-x-auto pb-3 -mx-1 px-1 mb-8" role="listbox" aria-label="Available days">
+          <div className="flex items-baseline justify-between gap-3 mb-3 md:mb-4">
+            <h2 className="text-lg md:text-xl font-bold text-slate-900">1. Choose a day</h2>
+            {days.size > 3 && <span className="text-xs text-slate-500 md:hidden">Swipe for more →</span>}
+          </div>
+          <div
+            className="flex gap-2 md:gap-3 overflow-x-auto snap-x snap-mandatory overscroll-x-contain pb-3 -mx-4 px-4 sm:mx-0 sm:px-0 mb-6 md:mb-8"
+            role="listbox"
+            aria-label="Available days"
+          >
             {[...days.entries()].map(([key, list]) => {
               const [weekday, monthDay] = formatDateKey(key, "short").split(", ");
               const selected = key === day;
@@ -191,16 +222,16 @@ export default function BookingWidget({ source }: { source: BookingSource }) {
                   type="button"
                   role="option"
                   aria-selected={selected}
-                  onClick={() => setDay(key)}
-                  className={`flex-shrink-0 w-24 rounded-xl border-2 px-3 py-3 text-center transition-colors ${
+                  onClick={() => chooseDay(key)}
+                  className={`snap-start flex-shrink-0 w-[4.75rem] md:w-24 rounded-xl border-2 px-2 py-2.5 md:py-3 text-center transition-colors ${
                     selected
                       ? "border-red-600 bg-red-50 text-red-700"
                       : "border-slate-200 hover:border-slate-300 text-slate-700"
                   }`}
                 >
                   <div className="text-xs font-semibold uppercase tracking-wide">{weekday}</div>
-                  <div className="text-lg font-bold">{monthDay}</div>
-                  <div className="text-xs text-slate-500 mt-1">{list.length} open</div>
+                  <div className="text-base md:text-lg font-bold whitespace-nowrap">{monthDay}</div>
+                  <div className="text-xs text-slate-500 mt-0.5 md:mt-1">{list.length} open</div>
                 </button>
               );
             })}
@@ -208,10 +239,14 @@ export default function BookingWidget({ source }: { source: BookingSource }) {
 
           {day && (
             <>
-              <h2 className="text-xl font-bold text-slate-900 mb-4">
-                2. Choose a time <span className="font-normal text-slate-500 text-base">— {formatDateKey(day)}</span>
+              <h2 ref={timesRef} className="scroll-mt-28 text-lg md:text-xl font-bold text-slate-900 mb-3 md:mb-4">
+                2. Choose a time{" "}
+                <span className="block sm:inline font-normal text-slate-500 text-sm sm:text-base">
+                  <span className="hidden sm:inline">— </span>
+                  {formatDateKey(day)}
+                </span>
               </h2>
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 md:gap-3">
                 {daySlots.map((s) => (
                   <button
                     key={s.start}
@@ -220,7 +255,7 @@ export default function BookingWidget({ source }: { source: BookingSource }) {
                       setSlot(s);
                       setError("");
                     }}
-                    className="flex items-center justify-center gap-2 rounded-lg border-2 border-slate-200 hover:border-red-600 hover:bg-red-50 hover:text-red-700 px-4 py-3 font-semibold text-slate-800 transition-colors"
+                    className="flex items-center justify-center gap-2 min-h-12 rounded-lg border-2 border-slate-200 hover:border-red-600 hover:bg-red-50 hover:text-red-700 active:bg-red-50 px-3 py-3 font-semibold text-slate-800 whitespace-nowrap transition-colors"
                   >
                     <FaClock className="text-sm opacity-60" aria-hidden />
                     {formatTime(s.start)}
@@ -237,11 +272,11 @@ export default function BookingWidget({ source }: { source: BookingSource }) {
           <button
             type="button"
             onClick={() => setSlot(null)}
-            className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-slate-800"
+            className="inline-flex items-center gap-2 -my-2 py-2 text-sm font-semibold text-slate-500 hover:text-slate-800"
           >
             <FaArrowLeft aria-hidden /> Change time
           </button>
-          <div className="bg-red-50 border border-red-100 rounded-xl px-5 py-4">
+          <div className="bg-red-50 border border-red-100 rounded-xl px-4 py-3 md:px-5 md:py-4">
             <div className="text-sm text-red-700 font-semibold">Your appointment</div>
             <div className="text-lg font-bold text-slate-900">
               {formatDateLong(slot.start)} at {formatTime(slot.start)}
@@ -253,10 +288,10 @@ export default function BookingWidget({ source }: { source: BookingSource }) {
           {error && <p className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg">{error}</p>}
 
           <div className="grid md:grid-cols-2 gap-5">
-            <Field label="Name" name="name" value={form.name} onChange={update} autoComplete="name" required />
-            <Field label="Phone" name="phone" type="tel" value={form.phone} onChange={update} autoComplete="tel" required />
+            <Field label="Name" name="name" value={form.name} onChange={update} autoComplete="name" enterKeyHint="next" required />
+            <Field label="Phone" name="phone" type="tel" inputMode="tel" value={form.phone} onChange={update} autoComplete="tel" enterKeyHint="next" required />
           </div>
-          <Field label="Email" name="email" type="email" value={form.email} onChange={update} autoComplete="email" required />
+          <Field label="Email" name="email" type="email" inputMode="email" autoCapitalize="none" value={form.email} onChange={update} autoComplete="email" enterKeyHint="next" required />
           <Field
             label="Property address"
             name="address"
@@ -275,7 +310,7 @@ export default function BookingWidget({ source }: { source: BookingSource }) {
               name="service"
               value={form.service}
               onChange={update}
-              className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent text-slate-900"
+              className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent text-base text-slate-900 bg-white"
             >
               {BOOKING_SERVICES.map((s) => (
                 <option key={s}>{s}</option>
@@ -293,7 +328,7 @@ export default function BookingWidget({ source }: { source: BookingSource }) {
               value={form.notes}
               onChange={update}
               maxLength={2000}
-              className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent text-slate-900"
+              className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent text-base text-slate-900 bg-white"
               placeholder="Leaks, storm damage, gate codes, best way to reach you…"
             />
           </div>
@@ -333,7 +368,7 @@ function Field({
         id={props.name}
         type="text"
         {...props}
-        className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent text-slate-900"
+        className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent text-base text-slate-900 bg-white"
       />
     </div>
   );

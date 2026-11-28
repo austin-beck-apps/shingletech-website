@@ -8,7 +8,7 @@ import { BUSINESS } from "@/app/lib/business";
 export const metadata: Metadata = {
   title: "Contact Us — Free Roofing Estimates in Union & Washington, MO",
   description:
-    "Get a free, no-obligation roofing or siding estimate from ShingleTech in Union, MO. Call (636) 221-7284 or send us a message — 24/7 emergency service available.",
+    "Get a free, no-obligation roofing or siding estimate from ShingleTech, serving Union, Washington, and surrounding communities. Call (636) 221-7284 or send us a message — 24/7 emergency service available.",
   alternates: { canonical: "/contact" },
 };
 
