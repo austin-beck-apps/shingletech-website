@@ -1,18 +1,10 @@
-"use client";
-
 import Link from "next/link";
 import { FaPaintBrush, FaAward } from "react-icons/fa";
-import { useLazyOcWidgets } from "../lib/oc-widget";
+import OcWidget from "./OcWidget";
 import { BUSINESS } from "../lib/business";
 
-/**
- * Owens Corning Design EyeQ roof visualizer — official contractor embed.
- * The #visualizer mount is filled with an auto-resizing iframe by OC's
- * widget.js (see lib/oc-widget.ts) once it scrolls near the viewport.
- */
+/** Owens Corning Design EyeQ roof visualizer — official contractor embed. */
 export default function OwensCorningSection() {
-  const containerRef = useLazyOcWidgets();
-
   return (
     <section className="py-20 bg-white" id="visualizer-section">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -33,15 +25,15 @@ export default function OwensCorningSection() {
           </p>
         </div>
 
-        <div className="max-w-6xl mx-auto" ref={containerRef}>
-          <div
-            id="visualizer"
-            data-zip={BUSINESS.address.postalCode}
-            className="min-h-[600px] rounded-xl overflow-hidden shadow-lg border border-slate-200 bg-slate-50"
-            role="region"
-            aria-label="Owens Corning Design EyeQ roof visualizer"
-          />
-        </div>
+        <OcWidget
+          widget={{ kind: "visualizer", zip: BUSINESS.address.postalCode }}
+          title="Owens Corning Design EyeQ roof visualizer"
+          minHeight={600}
+          // On phones the visualizer's sample-home list runs ~7,700px tall; keep it to one
+          // scrollable panel instead of nine screens of homepage.
+          maxHeight={900}
+          className="max-w-6xl mx-auto rounded-xl overflow-hidden shadow-lg border border-slate-200 bg-slate-50"
+        />
 
         <div className="text-center mt-8">
           <p className="text-lg text-slate-600">
