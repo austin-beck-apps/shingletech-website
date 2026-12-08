@@ -6,10 +6,11 @@ import { usePathname } from "next/navigation";
 const LINKS = [
   { href: "/admin", label: "Appointments" },
   { href: "/admin/availability", label: "Availability" },
+  { href: "/admin/blog", label: "Blog" },
   { href: "/admin/team", label: "Team & Account" },
 ];
 
-export default function AdminNav() {
+export default function AdminNav({ pendingDrafts = 0 }: { pendingDrafts?: number }) {
   const pathname = usePathname();
   return (
     <nav className="bg-slate-800">
@@ -25,6 +26,11 @@ export default function AdminNav() {
               }`}
             >
               {link.label}
+              {link.href === "/admin/blog" && pendingDrafts > 0 && (
+                <span className="ml-1.5 rounded-full bg-amber-400 px-1.5 py-0.5 text-xs font-bold text-slate-900">
+                  {pendingDrafts}
+                </span>
+              )}
             </Link>
           );
         })}

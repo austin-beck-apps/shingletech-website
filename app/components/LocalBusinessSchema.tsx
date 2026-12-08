@@ -34,10 +34,13 @@ export default function LocalBusinessSchema() {
       latitude: BUSINESS.geo.latitude,
       longitude: BUSINESS.geo.longitude,
     },
-    areaServed: SERVICE_AREAS.map((a) => ({
-      "@type": "City",
-      name: `${a.city}, ${a.state}`,
-    })),
+    areaServed: [
+      { "@type": "AdministrativeArea", name: "Franklin County, Missouri" },
+      ...SERVICE_AREAS.map((a) => ({
+        "@type": a.kind === "city" ? "City" : "Place",
+        name: `${a.city}, ${a.state}`,
+      })),
+    ],
     openingHoursSpecification: {
       "@type": "OpeningHoursSpecification",
       dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],

@@ -17,9 +17,10 @@ Professional marketing site for ShingleTech, a locally owned roofing & siding co
 | `/services/commercial-roofing` | Commercial (TPO/EPDM/coatings) |
 | `/services/roofing-services` | Legacy general landing page (kept for existing Google Ads links) |
 | `/service-areas` + `/service-areas/[city]` | Local-SEO city pages (Washington, Union, Pacific, Sullivan, St. Clair, New Haven, Gray Summit) |
+| `/blog` + `/blog/[slug]` | Roofing tips articles (weekly drafts, published after staff approval) |
 | `/about` | Story, community commitment, credentials |
 | `/contact` | Estimate form + contact info |
-| `/admin` | Staff-only: appointments, availability, team (not indexed) |
+| `/admin` | Staff-only: appointments, availability, blog approval, team (not indexed) |
 
 ## Architecture Notes
 
@@ -62,6 +63,15 @@ Customers pick an open time at `/book`; staff manage everything at `/admin`.
 - **Facebook Page** → Edit action button → **Book Now** → "Link to website" → `https://shingletech.com/book?source=facebook`
 
 Google's native "Reserve with Google" button is limited to Google's approved scheduling partners, so a custom system uses the appointment-link route above, which Google displays as a booking button on the profile.
+
+## Weekly blog drafts
+
+Every Monday at 8–9 AM Central (`vercel.json` cron, 14:00 UTC) the site asks Claude (`claude-opus-5-5`, see `app/lib/blog-generator.ts`) to write one ~1,000-word article for Missouri homeowners, saves it as a **draft**, and emails the office a review link via Web3Forms. Nothing is public until someone opens **Admin → Blog**, reads/edits it, and clicks **Approve & publish**. Publishing refreshes `/blog`, the article page and the sitemap immediately.
+
+- The writer only uses facts listed in its prompt (business details, OC Preferred, BBB A+, services) and is told never to invent prices, warranty terms, response times, reviews or statistics — still read each draft before approving.
+- If 3 drafts are already waiting, the Monday run skips so unreviewed drafts can't pile up.
+- **Write a draft now** in Admin → Blog writes one on demand, optionally on a topic you give (5 per hour per person).
+- Needs `ANTHROPIC_API_KEY` and `CRON_SECRET` in Vercel, and the `blog_posts` table (`npm run db:migrate`). Each draft is one API call (roughly $0.10–0.30).
 
 ## RoofMammoth.ai (instant roof quotes)
 
@@ -108,3 +118,4 @@ Push to GitHub and Vercel deploys automatically. Set environment variables in Ve
 - [x] Rosie: Website Chat published, shingletech.com + www on allowed domains, ID built in.
 - [ ] Rosie: confirm the chat loads on the live site in a real browser.
 - [x] RoofMammoth embed ID added (built in).
+- [ ] Blog: `ANTHROPIC_API_KEY` + `CRON_SECRET` set in Vercel, production migrated (`blog_posts`), first draft approved.

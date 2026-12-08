@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { FaCheckCircle, FaMapMarkerAlt, FaBolt, FaHandshake } from "react-icons/fa";
+import { FaCheckCircle, FaMapMarkerAlt, FaRoute, FaFileSignature, FaEnvelopeOpenText } from "react-icons/fa";
 import Breadcrumbs from "@/app/components/Breadcrumbs";
 import CtaBand from "@/app/components/CtaBand";
 import FaqSection from "@/app/components/FaqSection";
-import { BUSINESS, SERVICE_AREAS, SERVICES } from "@/app/lib/business";
+import { BUSINESS, SERVICES } from "@/app/lib/business";
+import { SERVICE_AREAS, getServiceArea, type ServiceArea } from "@/app/lib/service-areas";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -15,39 +16,95 @@ export function generateStaticParams() {
   return SERVICE_AREAS.map((area) => ({ slug: area.slug }));
 }
 
+export const dynamicParams = false;
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { slug } = await params;
-  const area = SERVICE_AREAS.find((a) => a.slug === slug);
+  const area = getServiceArea((await params).slug);
   if (!area) return {};
   return {
-    title: `Roofing Contractor in ${area.city}, ${area.state} — Local Roof Replacement & Repair`,
-    description: `Looking for a roofer in ${area.city}, ${area.state}? ShingleTech is a locally owned roofing contractor serving ${area.city} with roof replacement, repair, storm damage restoration & siding. Free estimates: ${BUSINESS.phone}.`,
-    alternates: { canonical: `/service-areas/${slug}` },
+    title: `Roofer in ${area.city}, ${area.state} ${area.zips[0]} — Roof Replacement, Repair & Siding`,
+    description: `Roofing contractor serving ${area.city}, ${area.state} (${area.zips.join(", ")}): roof replacement, storm damage repair, metal roofing and siding from a locally owned Franklin County company. Free estimates — ${BUSINESS.phone}.`,
+    alternates: { canonical: `/service-areas/${area.slug}` },
   };
 }
 
+function permitAnswer(area: ServiceArea): string {
+  if (area.kind === "city") {
+    return `Inside ${area.city} city limits, building permits come from the City of ${area.city}; addresses outside the city limits in unincorporated Franklin County go through the county instead. If your project needs a permit, we'll tell you up front.`;
+  }
+  return `${area.city} is unincorporated, so there's no city permit office. When a project needs a permit, it goes through Franklin County, and we'll tell you up front if yours does.`;
+}
+
+function distanceText(area: ServiceArea): string {
+  return area.milesFromOffice === 0 ? "Our office is in town" : `About ${area.milesFromOffice} miles from our office`;
+}
+
 export default async function ServiceAreaPage({ params }: PageProps) {
-  const { slug } = await params;
-  const area = SERVICE_AREAS.find((a) => a.slug === slug);
+  const area = getServiceArea((await params).slug);
   if (!area) notFound();
 
+  const nearby = area.nearby.map(getServiceArea).filter((a): a is ServiceArea => Boolean(a));
+  const placeName = `${area.city}, ${area.state} ${area.zips[0]}`;
+
   const faqs = [
+    ...area.faqs,
     {
       question: `Do you offer free roofing estimates in ${area.city}?`,
-      answer: `Yes — every estimate in ${area.city} is completely free with no obligation. We'll inspect your roof, explain what we find in plain language, and give you clear written pricing.`,
+      answer: `Yes. Every estimate in ${area.city} is free with no obligation. We'll inspect your roof, explain what we find in plain language, and give you clear written pricing.`,
     },
     {
-      question: `How fast can you respond to storm damage in ${area.city}, ${area.state}?`,
-      answer: `We offer 24/7 emergency response throughout the ${area.city} area. If you have an active leak or storm damage, call ${BUSINESS.phone} any time, day or night.`,
+      question: `Do I need a permit for a new roof in ${area.city}?`,
+      answer: permitAnswer(area),
     },
     {
-      question: `Are you licensed and insured to work in ${area.city}?`,
-      answer: `Yes. ShingleTech is fully licensed and insured, and we've been serving ${area.city} and the surrounding communities since ${BUSINESS.founded}.`,
+      question: `What should I do after a storm damages my roof in ${area.city}?`,
+      answer: `If water is coming in, call ${BUSINESS.phone}. We offer 24/7 emergency service and can tarp the roof to prevent more damage. Otherwise, book a free inspection, and we'll document any hail or wind damage with photos and tell you honestly whether an insurance claim makes sense.`,
     },
+  ];
+
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    serviceType: "Roofing contractor",
+    name: `Roofing services in ${area.city}, ${area.state}`,
+    url: `${BUSINESS.url}/service-areas/${area.slug}`,
+    provider: { "@id": `${BUSINESS.url}/#business` },
+    areaServed: {
+      "@type": area.kind === "city" ? "City" : "Place",
+      name: `${area.city}, ${area.state}`,
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: area.city,
+        addressRegion: area.state,
+        postalCode: area.zips[0],
+        addressCountry: "US",
+      },
+      containedInPlace: { "@type": "AdministrativeArea", name: "Franklin County, Missouri" },
+    },
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: `Roofing & siding services in ${area.city}`,
+      itemListElement: SERVICES.map((s) => ({
+        "@type": "Offer",
+        itemOffered: { "@type": "Service", name: s.title, url: `${BUSINESS.url}/services/${s.slug}` },
+      })),
+    },
+  };
+
+  const facts = [
+    { icon: FaEnvelopeOpenText, label: "ZIP code", value: area.zips.join(", ") },
+    { icon: FaRoute, label: "Distance", value: distanceText(area) },
+    {
+      icon: FaFileSignature,
+      label: "Permits",
+      value: area.kind === "city" ? `City of ${area.city}` : "Franklin County",
+    },
+    { icon: FaMapMarkerAlt, label: "County", value: "Franklin County" },
   ];
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
       <Breadcrumbs
         crumbs={[
           { label: "Home", href: "/" },
@@ -57,25 +114,25 @@ export default async function ServiceAreaPage({ params }: PageProps) {
       />
 
       {/* Hero */}
-      <section className="bg-gradient-to-br from-slate-900 via-slate-800 to-red-950 text-white py-16">
+      <section className="bg-gradient-to-br from-slate-900 via-slate-800 to-red-950 text-white py-10 md:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
             <div className="flex items-center gap-2 text-red-400 font-semibold mb-4">
               <FaMapMarkerAlt aria-hidden />
               <span>
-                {area.city}, {area.state}
+                {area.city}, {area.state} · Franklin County
               </span>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-5">
-              Your Local Roofing Contractor in {area.city}, {area.state}
+            <h1 className="text-3xl md:text-5xl font-bold mb-5">
+              Roofing Contractor in {area.city}, {area.state}
             </h1>
-            <p className="text-xl text-slate-300 mb-8 leading-relaxed">{area.blurb}</p>
+            <p className="text-lg md:text-xl text-slate-300 mb-8 leading-relaxed">{area.blurb}</p>
             <div className="flex flex-col sm:flex-row gap-4">
               <Link
-                href="/contact"
+                href="/book"
                 className="bg-red-600 hover:bg-red-700 text-white px-8 py-4 rounded-lg text-lg font-bold transition-colors shadow-lg text-center"
               >
-                Get a Free Estimate
+                Book a Free Estimate
               </Link>
               <a
                 href={BUSINESS.phoneHref}
@@ -88,22 +145,83 @@ export default async function ServiceAreaPage({ params }: PageProps) {
         </div>
       </section>
 
-      {/* Services in this city */}
-      <section className="py-16 bg-slate-50">
+      {/* Quick facts */}
+      <section className="bg-white border-b border-slate-100">
+        <dl className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-2 lg:grid-cols-4 gap-4">
+          {facts.map(({ icon: Icon, label, value }) => (
+            <div key={label} className="flex items-start gap-3">
+              <Icon className="text-red-600 text-xl mt-0.5 flex-shrink-0" aria-hidden />
+              <div>
+                <dt className="text-xs font-semibold uppercase tracking-wider text-slate-500">{label}</dt>
+                <dd className="font-semibold text-slate-900">{value}</dd>
+              </div>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      {/* About the town */}
+      <section className="py-12 md:py-16 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-5 gap-10">
+          <div className="lg:col-span-3">
+            <h2 className="text-2xl md:text-3xl font-bold text-slate-900 mb-5">Roofing in {area.city}</h2>
+            {area.about.map((p) => (
+              <p key={p.slice(0, 40)} className="text-lg text-slate-700 leading-relaxed mb-5">
+                {p}
+              </p>
+            ))}
+            {area.countyNote && <p className="text-slate-600 italic mb-5">{area.countyNote}</p>}
+            {(area.landmarks.length > 0 || area.alsoServing?.length) && (
+              <p className="text-slate-600">
+                Serving homes and businesses throughout {area.city}
+                {area.landmarks.length > 0 && <>, near {listJoin(area.landmarks)}</>}
+                {area.alsoServing?.length ? <>, plus nearby {listJoin(area.alsoServing)}</> : null}.
+              </p>
+            )}
+          </div>
+          <div className="lg:col-span-2">
+            <div className="rounded-xl overflow-hidden border border-slate-200 shadow-sm aspect-[4/3] bg-slate-100">
+              <iframe
+                title={`Map of ${area.city}, ${area.state}`}
+                src={`https://maps.google.com/maps?q=${encodeURIComponent(placeName)}&z=12&output=embed`}
+                className="w-full h-full"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Local roofing notes */}
+      <section className="py-12 md:py-16 bg-slate-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl md:text-4xl font-bold text-slate-900 text-center mb-4">
+          <h2 className="text-2xl md:text-3xl font-bold text-slate-900 mb-8 text-center">
+            What We Look For on {area.city} Roofs
+          </h2>
+          <div className="grid md:grid-cols-3 gap-6">
+            {area.notes.map((note) => (
+              <div key={note.title} className="bg-white rounded-xl p-7 border border-slate-100 shadow-sm">
+                <h3 className="text-lg font-bold text-slate-900 mb-2">{note.title}</h3>
+                <p className="text-slate-600 leading-relaxed">{note.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Services */}
+      <section className="py-12 md:py-16 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-2xl md:text-3xl font-bold text-slate-900 text-center mb-8">
             Roofing &amp; Siding Services in {area.city}
           </h2>
-          <p className="text-lg text-slate-600 text-center max-w-2xl mx-auto mb-12">
-            The same complete services we offer everywhere, delivered by a crew that knows{" "}
-            {area.city} homes.
-          </p>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {SERVICES.map((s) => (
               <Link
                 key={s.slug}
                 href={`/services/${s.slug}`}
-                className="bg-white rounded-xl p-7 shadow-md hover:shadow-xl border border-slate-100 transition-all"
+                className="bg-slate-50 rounded-xl p-7 hover:shadow-lg border border-slate-100 transition-all"
               >
                 <h3 className="text-lg font-bold text-slate-900 mb-2">{s.title}</h3>
                 <p className="text-slate-600 mb-3">{s.short}</p>
@@ -114,73 +232,43 @@ export default async function ServiceAreaPage({ params }: PageProps) {
         </div>
       </section>
 
-      {/* Why local matters */}
-      <section className="py-16 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid md:grid-cols-3 gap-8">
-            {[
-              {
-                icon: <FaMapMarkerAlt className="text-3xl text-red-600" aria-hidden />,
-                title: "We're Actually Local",
-                text: `We're a local crew, just minutes from ${area.city}. No storm chasers, no out-of-state crews. When the job is done, we're still here.`,
-              },
-              {
-                icon: <FaBolt className="text-3xl text-red-600" aria-hidden />,
-                title: "Fast Response",
-                text: `Because ${area.city} is in our backyard, we respond quickly — for estimates, repairs, and 24/7 storm emergencies.`,
-              },
-              {
-                icon: <FaHandshake className="text-3xl text-red-600" aria-hidden />,
-                title: "Neighbors First",
-                text: "We've built our reputation on referrals from local homeowners. We give back to the community because it's our community too.",
-              },
-            ].map((item) => (
-              <div key={item.title} className="bg-slate-50 rounded-xl p-8 border border-slate-100">
-                <div className="mb-4">{item.icon}</div>
-                <h3 className="text-xl font-bold text-slate-900 mb-3">{item.title}</h3>
-                <p className="text-slate-600 leading-relaxed">{item.text}</p>
-              </div>
-            ))}
-          </div>
+      <FaqSection title={`Roofing Questions from ${area.city} Homeowners`} items={faqs} className="bg-slate-50" />
 
-          {area.landmarks.length > 0 && (
-            <div className="mt-12 text-center">
-              <p className="text-slate-600">
-                Serving all of {area.city} including the{" "}
-                {area.landmarks.map((l, i) => (
-                  <span key={l}>
-                    <span className="font-semibold text-slate-800">{l}</span>
-                    {i < area.landmarks.length - 2 ? ", " : i === area.landmarks.length - 2 ? " and " : ""}
-                  </span>
-                ))}{" "}
-                areas.
-              </p>
+      {/* Nearby */}
+      {nearby.length > 0 && (
+        <section className="py-12 bg-white border-t border-slate-100">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 className="text-xl font-bold text-slate-900 mb-5">We also serve nearby</h2>
+            <div className="flex flex-wrap justify-center gap-3">
+              {nearby.map((n) => (
+                <Link
+                  key={n.slug}
+                  href={`/service-areas/${n.slug}`}
+                  className="bg-slate-50 px-5 py-2.5 rounded-lg border border-slate-200 text-slate-700 font-semibold hover:text-red-600 hover:border-red-200 transition-colors"
+                >
+                  Roofing in {n.city}
+                </Link>
+              ))}
+              <Link
+                href="/service-areas"
+                className="bg-slate-900 text-white px-5 py-2.5 rounded-lg font-semibold hover:bg-slate-800 transition-colors"
+              >
+                All Franklin County areas →
+              </Link>
             </div>
-          )}
-        </div>
-      </section>
-
-      <FaqSection
-        title={`Roofing Questions from ${area.city} Homeowners`}
-        items={faqs}
-        className="bg-slate-50"
-      />
-
-      {/* Checklist strip */}
-      <section className="py-12 bg-white border-t border-slate-100">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap justify-center gap-x-8 gap-y-3">
-            {["Licensed & Insured", "Free Estimates", "24/7 Emergency Service", "Locally Owned Since 2013"].map(
-              (item) => (
-                <div key={item} className="flex items-center gap-2 text-slate-700 font-semibold">
-                  <FaCheckCircle className="text-red-600" aria-hidden />
-                  {item}
-                </div>
-              )
-            )}
+            <div className="flex flex-wrap justify-center gap-x-8 gap-y-3 mt-10">
+              {["Licensed & Insured", "Free Estimates", "24/7 Emergency Service", `Locally Owned Since ${BUSINESS.founded}`].map(
+                (item) => (
+                  <div key={item} className="flex items-center gap-2 text-slate-700 font-semibold">
+                    <FaCheckCircle className="text-red-600" aria-hidden />
+                    {item}
+                  </div>
+                )
+              )}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       <CtaBand
         title={`Need a Roofer in ${area.city}?`}
@@ -188,4 +276,9 @@ export default async function ServiceAreaPage({ params }: PageProps) {
       />
     </>
   );
+}
+
+function listJoin(items: string[]): string {
+  if (items.length <= 1) return items.join("");
+  return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 }

@@ -47,72 +47,8 @@ export const TRUST = {
   ],
 } as const;
 
-export interface ServiceArea {
-  slug: string;
-  city: string;
-  state: string;
-  blurb: string;
-  landmarks: string[];
-}
-
-export const SERVICE_AREAS: ServiceArea[] = [
-  {
-    slug: "washington-mo",
-    city: "Washington",
-    state: "MO",
-    blurb:
-      "Washington is where ShingleTech got its start in 2013. From historic downtown homes near the Missouri River to newer neighborhoods off Highway 100, we've been protecting Washington roofs from day one — and chances are we've already worked on a house on your street.",
-    landmarks: ["Downtown Washington", "Washington Riverfront", "Highway 100 corridor", "Phoenix Center"],
-  },
-  {
-    slug: "union-mo",
-    city: "Union",
-    state: "MO",
-    blurb:
-      "Union is home base — our shop is right on Franklin Ave. We handle everything from full roof replacements in established neighborhoods to storm damage repairs after the hail and wind events that roll through the area, with the fastest response times anywhere in our service area.",
-    landmarks: ["Downtown Union", "East Central College area", "Highway 47 & 50 corridor"],
-  },
-  {
-    slug: "pacific-mo",
-    city: "Pacific",
-    state: "MO",
-    blurb:
-      "Pacific homes take a beating from storms moving up the I-44 corridor. We respond quickly to wind and hail damage in Pacific and handle insurance claims, repairs, and complete roof replacements for homes and businesses alike.",
-    landmarks: ["Downtown Pacific", "I-44 corridor", "Route 66 area"],
-  },
-  {
-    slug: "sullivan-mo",
-    city: "Sullivan",
-    state: "MO",
-    blurb:
-      "We're proud to serve Sullivan homeowners with the same quality and responsiveness we're known for closer to home. From asphalt shingle replacements to metal roofing, our crews regularly work throughout the Sullivan area.",
-    landmarks: ["Downtown Sullivan", "I-44 & Highway 185"],
-  },
-  {
-    slug: "st-clair-mo",
-    city: "St. Clair",
-    state: "MO",
-    blurb:
-      "St. Clair homeowners call us for honest inspections and straightforward pricing. Whether it's a small leak repair or a full replacement after storm damage, we treat every St. Clair roof like it's on our own house.",
-    landmarks: ["Downtown St. Clair", "I-44 & Highway 47"],
-  },
-  {
-    slug: "new-haven-mo",
-    city: "New Haven",
-    state: "MO",
-    blurb:
-      "Just up the river from Washington, New Haven is part of our core service area. We provide roofing, siding, and storm damage services for homes throughout New Haven and the surrounding countryside.",
-    landmarks: ["Downtown New Haven", "Missouri River bluffs", "Highway 100"],
-  },
-  {
-    slug: "gray-summit-mo",
-    city: "Gray Summit",
-    state: "MO",
-    blurb:
-      "From Gray Summit out along Highway 100, we serve homeowners with complete roofing and siding services — quality materials, tidy job sites, and a local crew that shows up when we say we will.",
-    landmarks: ["Shaw Nature Reserve area", "Highway 100 & I-44"],
-  },
-];
+// Town pages live in their own file; re-exported so existing imports keep working.
+export { SERVICE_AREAS, type ServiceArea } from "./service-areas";
 
 export const SERVICES = [
   {

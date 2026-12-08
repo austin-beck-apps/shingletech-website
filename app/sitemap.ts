@@ -1,8 +1,12 @@
 import type { MetadataRoute } from "next";
 import { BUSINESS, SERVICE_AREAS, SERVICES } from "./lib/business";
 import { ROOFMAMMOTH_KEY } from "./lib/integrations";
+import { listPublishedPosts } from "./lib/blog";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+// Publishing a post refreshes the sitemap; the hourly refresh is a backstop.
+export const revalidate = 3600;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const lastModified = new Date();
 
   const staticPages: MetadataRoute.Sitemap = [
@@ -34,5 +38,21 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  return [...staticPages, ...servicePages, ...areaPages];
+  const posts = await listPublishedPosts(1000);
+  const blogPages: MetadataRoute.Sitemap = [
+    {
+      url: `${BUSINESS.url}/blog`,
+      lastModified: posts[0]?.published_at ?? lastModified,
+      changeFrequency: "weekly",
+      priority: 0.7,
+    },
+    ...posts.map((p) => ({
+      url: `${BUSINESS.url}/blog/${p.slug}`,
+      lastModified: p.published_at ?? lastModified,
+      changeFrequency: "yearly" as const,
+      priority: 0.6,
+    })),
+  ];
+
+  return [...staticPages, ...servicePages, ...areaPages, ...blogPages];
 }

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { requirePageUser } from "@/app/lib/auth";
+import { countPendingDrafts } from "@/app/lib/blog";
 import AdminNav from "../_components/AdminNav";
 import LogoutButton from "../_components/LogoutButton";
 
@@ -8,6 +9,8 @@ export const dynamic = "force-dynamic";
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const user = await requirePageUser();
+  // Shown as a badge on the Blog tab; a missing blog table just means no badge.
+  const pendingDrafts = await countPendingDrafts().catch(() => 0);
 
   return (
     <>
@@ -23,7 +26,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
             <LogoutButton />
           </div>
         </div>
-        <AdminNav />
+        <AdminNav pendingDrafts={pendingDrafts} />
       </header>
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8">{children}</main>
     </>

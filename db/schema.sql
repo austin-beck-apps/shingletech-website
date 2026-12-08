@@ -49,3 +49,24 @@ CREATE UNIQUE INDEX IF NOT EXISTS appointments_active_start_uniq
   ON appointments (starts_at) WHERE status <> 'cancelled';
 
 CREATE INDEX IF NOT EXISTS appointments_starts_at_idx ON appointments (starts_at);
+
+-- Blog: weekly drafts are written by Claude (app/lib/blog-generator.ts) and
+-- stay unpublished until someone approves them in the admin panel.
+CREATE TABLE IF NOT EXISTS blog_posts (
+  id           SERIAL PRIMARY KEY,
+  slug         TEXT NOT NULL UNIQUE,
+  title        TEXT NOT NULL,
+  description  TEXT NOT NULL,
+  body_md      TEXT NOT NULL,
+  topic        TEXT,
+  status       TEXT NOT NULL DEFAULT 'draft'
+               CHECK (status IN ('draft', 'published')),
+  generated    BOOLEAN NOT NULL DEFAULT false,
+  published_at TIMESTAMPTZ,
+  published_by INTEGER REFERENCES admin_users(id) ON DELETE SET NULL,
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS blog_posts_published_idx
+  ON blog_posts (status, published_at DESC);

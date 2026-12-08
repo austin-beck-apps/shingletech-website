@@ -106,6 +106,9 @@ export default function Footer() {
           <p>
             &copy; {new Date().getFullYear()} {BUSINESS.name}. All rights reserved. Licensed &amp; Insured.
           </p>
+          <Link href="/blog" className="hover:text-white transition-colors">
+            Roofing Tips &amp; Blog
+          </Link>
           <p className="flex items-center gap-1.5">
             Locally owned <FaHeart className="text-red-600" aria-hidden /> proudly serving our community
           </p>

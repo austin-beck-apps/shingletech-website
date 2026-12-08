@@ -1,7 +1,8 @@
 /**
  * Web3Forms delivers email notifications to the office. This is the same
  * access key the contact form uses (ContactForm.tsx keeps its own copy so
- * that form stays untouched). Web3Forms is called from the browser.
+ * that form stays untouched). Called from the browser for bookings and from
+ * the server for blog-draft notices.
  */
 const WEB3FORMS_ACCESS_KEY = "480b35d3-0c47-4eb4-a72f-ab320f297e4d";
 
