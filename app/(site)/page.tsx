@@ -336,7 +336,7 @@ export default function Home() {
             Local crews, fast response, and a reputation built one neighborhood at a time
           </p>
           <div className="flex flex-wrap justify-center gap-3">
-            {SERVICE_AREAS.map((area) => (
+            {SERVICE_AREAS.filter((area) => area.county === "Franklin").map((area) => (
               <Link
                 key={area.slug}
                 href={`/service-areas/${area.slug}`}

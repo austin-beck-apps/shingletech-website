@@ -16,7 +16,7 @@ Professional marketing site for ShingleTech, a locally owned roofing & siding co
 | `/services/siding-installation-repair` | Siding |
 | `/services/commercial-roofing` | Commercial (TPO/EPDM/coatings) |
 | `/services/roofing-services` | Legacy general landing page (kept for existing Google Ads links) |
-| `/service-areas` + `/service-areas/[city]` | Local-SEO city pages (Washington, Union, Pacific, Sullivan, St. Clair, New Haven, Gray Summit) |
+| `/service-areas` + `/service-areas/[city]` | Local-SEO town pages: all of Franklin County plus towns within about an hour (data in `app/lib/service-areas.ts`) |
 | `/blog` + `/blog/[slug]` | Roofing tips articles (weekly drafts, published after staff approval) |
 | `/about` | Story, community commitment, credentials |
 | `/contact` | Estimate form + contact info |

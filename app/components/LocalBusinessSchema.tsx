@@ -35,7 +35,10 @@ export default function LocalBusinessSchema() {
       longitude: BUSINESS.geo.longitude,
     },
     areaServed: [
-      { "@type": "AdministrativeArea", name: "Franklin County, Missouri" },
+      ...[...new Set(SERVICE_AREAS.map((a) => a.county))].map((county) => ({
+        "@type": "AdministrativeArea",
+        name: `${county} County, Missouri`,
+      })),
       ...SERVICE_AREAS.map((a) => ({
         "@type": a.kind === "city" ? "City" : "Place",
         name: `${a.city}, ${a.state}`,

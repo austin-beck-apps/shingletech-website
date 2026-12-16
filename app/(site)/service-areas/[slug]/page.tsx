@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { FaCheckCircle, FaMapMarkerAlt, FaRoute, FaFileSignature, FaEnvelopeOpenText } from "react-icons/fa";
+import { FaCheckCircle, FaMapMarkerAlt, FaRoute, FaClipboardCheck, FaEnvelopeOpenText } from "react-icons/fa";
 import Breadcrumbs from "@/app/components/Breadcrumbs";
 import CtaBand from "@/app/components/CtaBand";
 import FaqSection from "@/app/components/FaqSection";
@@ -23,16 +23,16 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!area) return {};
   return {
     title: `Roofer in ${area.city}, ${area.state} ${area.zips[0]} — Roof Replacement, Repair & Siding`,
-    description: `Roofing contractor serving ${area.city}, ${area.state} (${area.zips.join(", ")}): roof replacement, storm damage repair, metal roofing and siding from a locally owned Franklin County company. Free estimates — ${BUSINESS.phone}.`,
+    description: `Roofing contractor serving ${area.city}, ${area.state} (${area.zips.join(", ")}): roof replacement, storm damage repair, metal roofing and siding from a locally owned Missouri company. Free estimates — ${BUSINESS.phone}.`,
     alternates: { canonical: `/service-areas/${area.slug}` },
   };
 }
 
 function permitAnswer(area: ServiceArea): string {
   if (area.kind === "city") {
-    return `Inside ${area.city} city limits, building permits come from the City of ${area.city}; addresses outside the city limits in unincorporated Franklin County go through the county instead. If your project needs a permit, we'll tell you up front.`;
+    return `It depends on your exact address: whether it's inside ${area.city} city limits, and how the city and ${area.county} County handle roofing permits there. We check the requirements for your address and tell you up front if your project needs a permit.`;
   }
-  return `${area.city} is unincorporated, so there's no city permit office. When a project needs a permit, it goes through Franklin County, and we'll tell you up front if yours does.`;
+  return `${area.city} is unincorporated, so there's no city permit office; when a roofing permit is required, it goes through ${area.county} County. We check the requirements for your address and tell you up front if yours needs one.`;
 }
 
 function distanceText(area: ServiceArea): string {
@@ -79,7 +79,7 @@ export default async function ServiceAreaPage({ params }: PageProps) {
         postalCode: area.zips[0],
         addressCountry: "US",
       },
-      containedInPlace: { "@type": "AdministrativeArea", name: "Franklin County, Missouri" },
+      containedInPlace: { "@type": "AdministrativeArea", name: `${area.county} County, Missouri` },
     },
     hasOfferCatalog: {
       "@type": "OfferCatalog",
@@ -94,12 +94,8 @@ export default async function ServiceAreaPage({ params }: PageProps) {
   const facts = [
     { icon: FaEnvelopeOpenText, label: "ZIP code", value: area.zips.join(", ") },
     { icon: FaRoute, label: "Distance", value: distanceText(area) },
-    {
-      icon: FaFileSignature,
-      label: "Permits",
-      value: area.kind === "city" ? `City of ${area.city}` : "Franklin County",
-    },
-    { icon: FaMapMarkerAlt, label: "County", value: "Franklin County" },
+    { icon: FaMapMarkerAlt, label: "County", value: `${area.county} County` },
+    { icon: FaClipboardCheck, label: "Estimates", value: "Free, no obligation" },
   ];
 
   return (
@@ -120,7 +116,7 @@ export default async function ServiceAreaPage({ params }: PageProps) {
             <div className="flex items-center gap-2 text-red-400 font-semibold mb-4">
               <FaMapMarkerAlt aria-hidden />
               <span>
-                {area.city}, {area.state} · Franklin County
+                {area.city}, {area.state} · {area.county} County
               </span>
             </div>
             <h1 className="text-3xl md:text-5xl font-bold mb-5">
@@ -253,7 +249,7 @@ export default async function ServiceAreaPage({ params }: PageProps) {
                 href="/service-areas"
                 className="bg-slate-900 text-white px-5 py-2.5 rounded-lg font-semibold hover:bg-slate-800 transition-colors"
               >
-                All Franklin County areas →
+                All service areas →
               </Link>
             </div>
             <div className="flex flex-wrap justify-center gap-x-8 gap-y-3 mt-10">

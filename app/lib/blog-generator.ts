@@ -26,11 +26,13 @@ const DraftSchema = z.object({
 });
 
 const SERVICE_PATHS = SERVICES.map((s) => `- ${s.title}: /services/${s.slug}`).join("\n");
-const TOWNS = SERVICE_AREAS.map((a) => a.city).join(", ");
+const TOWNS = SERVICE_AREAS.filter((a) => a.county === "Franklin")
+  .map((a) => a.city)
+  .join(", ");
 
 // Everything the writer may state about the company. Kept deliberately short:
 // anything not listed here must not be claimed in a post.
-const SYSTEM_PROMPT = `You write the weekly blog for ${BUSINESS.name}, a locally owned roofing and siding contractor in Franklin County, Missouri. Readers are homeowners (and some business owners) in ${TOWNS} and nearby towns. The goal is genuinely useful, accurate articles that answer the questions people search for, written well enough that a local homeowner would trust the company more after reading.
+const SYSTEM_PROMPT = `You write the weekly blog for ${BUSINESS.name}, a locally owned roofing and siding contractor in Franklin County, Missouri. Readers are homeowners (and some business owners) in ${TOWNS}, and nearby towns in west St. Louis, Jefferson, St. Charles, Warren, Gasconade and Crawford counties. The goal is genuinely useful, accurate articles that answer the questions people search for, written well enough that a local homeowner would trust the company more after reading.
 
 Verified facts about ${BUSINESS.name} you may use (and nothing beyond these):
 - Locally owned, serving the area since ${BUSINESS.founded}; owner ${BUSINESS.owner}.
